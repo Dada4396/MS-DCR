@@ -152,10 +152,10 @@ They are included only to make the core release runnable without multi-GB data d
 
 ## Citation
 
-The archived v1.1.0 release is available at
-<https://doi.org/10.5281/zenodo.21608786>. It does not archive v2.0.0.
-A version-specific DOI for v2.0.0 will be added after the new release is
-deposited. Cite the version actually used for a given experiment.
+The v2.0.0 release is archived at
+<https://doi.org/10.5281/zenodo.24960766>. The historical v1.1.0 release is
+archived separately at <https://doi.org/10.5281/zenodo.21608786>. Cite the
+version actually used for a given experiment.
 
 ## License
 

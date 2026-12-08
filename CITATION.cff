@@ -3,6 +3,7 @@ message: "If you use MS-DCR, please cite the associated manuscript and the versi
 title: "MS-DCR: Dynamic Compression Routing for Heterogeneous Mass Spectrometry Data"
 version: "2.0.0"
 date-released: "2026-12-08"
+doi: "10.5281/zenodo.24960766"
 authors:
   - family-names: "Chen"
     given-names: "Jinda"

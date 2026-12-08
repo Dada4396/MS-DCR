@@ -7,7 +7,11 @@ This repository provides a clean public implementation of the MS-DCR manuscript 
 - adaptive stacked encoding;
 - safe independent encoding;
 - Zstandard block compression; and
-- minimal mzML round-trip export.
+- metadata-preserving mzML export from the v2.0.0 `MSD2` container.
+
+The legacy `MSD1` path remains available for historical reference and exports
+only minimal mzML. The v1.1.0 archived benchmark results are not measurements
+of the new container.
 
 The release follows these provenance requirements:
 

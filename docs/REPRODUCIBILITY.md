@@ -18,7 +18,13 @@ pip install -e .
 
 ## Smoke test
 
-Run:
+For the default v2.0.0 `MSD2` format, run:
+
+```bash
+PYTHONPATH=src python tests/test_metadata_roundtrip.py
+```
+
+For the legacy v1.1.0 `MSD1` path, run:
 
 ```bash
 python tests/smoke_test.py
@@ -34,7 +40,8 @@ The smoke test compresses and decompresses both demo mzML files and checks that 
 
 ## Repeated benchmark
 
-Run the benchmark utility with the two demo files:
+The bundled benchmark utility still exercises the legacy `MSD1` path. Run it
+with the two demo files:
 
 ```bash
 python scripts/benchmark_ms_dcr.py \
@@ -68,3 +75,7 @@ This repository verifies the MS-DCR routing, codec and round-trip workflow and
 provides a standard runner for new timing experiments. Large benchmark files
 and third-party downstream software are distributed through their respective
 data repositories and vendors.
+
+The default `MSD2` CLI and metadata round-trip test passed in a Linux Python
+3.11 container on 2026-12-08 using the bundled 32-spectrum DDA demo. This is
+a smoke test, not a large-file, HPC or downstream-application validation.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Core implementation of the MS-DCR.
+"""Core routing codec and legacy MSD1 container implementation.
 
 This module is a compact, reviewer-oriented implementation of the central MS-DCR
 ideas described in the manuscript:
@@ -9,10 +9,10 @@ ideas described in the manuscript:
 * encode similar blocks with a stacked tag-array path;
 * encode heterogeneous or small blocks independently;
 * wrap block payloads with Zstandard compression; and
-* export a minimal mzML file for round-trip checks.
+* export a minimal mzML file for legacy round-trip checks.
 
-The implementation is self-contained and designed for transparent inspection,
-repeatable evaluation and extension to additional mzML data sets.
+The default MSD2 CLI archive and metadata-preserving export are implemented in
+``mzml_container.py``.
 """
 
 from __future__ import annotations
@@ -32,7 +32,7 @@ import numpy as np
 import zstandard as zstd
 from lxml import etree
 
-VERSION = "1.1.0"
+VERSION = "2.0.0"
 MAGIC = b"MSD1"
 MZML_NS = "http://psi.hupo.org/ms/mzml"
 NS = {"ms": MZML_NS}
@@ -686,7 +686,7 @@ def extract_demo_mzml(input_path: Path, output_path: Path, spectra_count: int) -
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="MS-DCR core compressor")
-    parser.add_argument("--version", action="version", version=f"MS-DCR core {VERSION}")
+    parser.add_argument("--version", action="version", version=f"MS-DCR core {VERSION} / DCR container 2")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     def add_common_config(sub: argparse.ArgumentParser) -> None:
@@ -699,10 +699,11 @@ def build_parser() -> argparse.ArgumentParser:
     compress = subparsers.add_parser("compress", help="Compress mzML to MS-DCR")
     compress.add_argument("-i", "--input", required=True, type=Path)
     compress.add_argument("-o", "--output", required=True, type=Path)
-    compress.add_argument("--limit", type=int, default=None, help="Read only the first N spectra")
+    compress.add_argument("--legacy-minimal", action="store_true", help="Write the legacy MSD1 format for demo workflows")
+    compress.add_argument("--limit", type=int, default=None, help="Read only the first N spectra with --legacy-minimal")
     add_common_config(compress)
 
-    decompress = subparsers.add_parser("decompress", help="Decompress MS-DCR to a minimal mzML")
+    decompress = subparsers.add_parser("decompress", help="Export a decoded MS-DCR archive as mzML")
     decompress.add_argument("-i", "--input", required=True, type=Path)
     decompress.add_argument("-o", "--output", required=True, type=Path)
 
@@ -730,24 +731,36 @@ def config_from_args(args: argparse.Namespace) -> MSDCRConfig:
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
+    from .mzml_container import MAGIC as METADATA_MAGIC, MetadataEngine
+
     parser = build_parser()
     args = parser.parse_args(argv)
 
     if args.command == "compress":
-        engine = MSDCREngine(config_from_args(args))
+        if args.limit is not None and not args.legacy_minimal:
+            parser.error("--limit requires --legacy-minimal")
+        engine_class = MSDCREngine if args.legacy_minimal else MetadataEngine
+        engine = engine_class(config_from_args(args))
         result = engine.compress(args.input, args.output, limit=args.limit)
         print(json.dumps(result, indent=2))
         return 0
 
-    if args.command == "decompress":
-        engine = MSDCREngine()
-        result = engine.decompress(args.input, args.output)
+    if args.command in {"decompress", "inspect"}:
+        with args.input.open("rb") as handle:
+            magic = handle.read(4)
+        if magic == b"MZPK":
+            parser.error("This archive comes from the historical DCR_compressor.py script. "
+                         "Use its original decoder for historical inspection, or recompress the source mzML.")
+        engine = MetadataEngine() if magic == METADATA_MAGIC else MSDCREngine()
+        if args.command == "decompress":
+            if args.input.resolve() == args.output.resolve():
+                parser.error("Input and output must be different files")
+            result = engine.decompress(args.input, args.output)
+            if magic == MAGIC:
+                result["export_scope"] = "legacy minimal mzML without original scan metadata"
+        else:
+            result = engine.inspect(args.input)
         print(json.dumps(result, indent=2))
-        return 0
-
-    if args.command == "inspect":
-        engine = MSDCREngine()
-        print(json.dumps(engine.inspect(args.input), indent=2))
         return 0
 
     if args.command == "extract-demo":

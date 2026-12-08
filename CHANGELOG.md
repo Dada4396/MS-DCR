@@ -1,5 +1,12 @@
 # Changelog
 
+## v2.0.0 (2026-12-08)
+
+- Make the self-contained `MSD2` `.dcr` container the default output.
+- Preserve source mzML metadata alongside encoded spectra for mzML export.
+- Keep legacy `MSD1` decoding available; `MZPK` archives require their original decoder.
+- Document the format change and the scope of compatibility tests separately from v1.1.0 benchmarks.
+
 ## v1.1.0
 
 - Add a repeatable encoding and decoding benchmark runner with run-level CSV output.

@@ -1,11 +1,10 @@
 cff-version: 1.2.0
-message: "If you use MS-DCR, please cite the associated manuscript and archived software release."
+message: "If you use MS-DCR, please cite the associated manuscript and the version of the code used."
 title: "MS-DCR: Dynamic Compression Routing for Heterogeneous Mass Spectrometry Data"
-version: "1.1.0"
-date-released: "2026-07-26"
+version: "2.0.0"
+date-released: "2026-12-08"
 authors:
   - family-names: "Chen"
     given-names: "Jinda"
 repository-code: "https://github.com/Dada4396/MS-DCR"
-doi: "10.5281/zenodo.21608786"
 license: "MIT"
